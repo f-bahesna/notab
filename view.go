@@ -101,7 +101,11 @@ func listScreen(repo string, prs []summary, cursor, width, height, scroll int, n
 	return frame(head, body, nil, "1-9 open · j/k move · enter open · r refresh · q quit", width, height, scroll)
 }
 
-func detailScreen(d *detail, tab, width, height, scroll int, now time.Time, status string) ([]string, int) {
+func detailScreen(d *detail, tab, width, height, scroll int, now time.Time, status string, find ...findState) ([]string, int) {
+	var search findState
+	if len(find) > 0 {
+		search = find[0]
+	}
 	inner := width - 4
 	var side []line
 	// Files changed uses the full width; other tabs keep the sidebar.
@@ -157,11 +161,22 @@ func detailScreen(d *detail, tab, width, height, scroll int, now time.Time, stat
 		if d.DiffErr != nil {
 			body = []line{paint("Could not load the diff:", red), text(d.DiffErr.Error()), text("Press o to open it in the browser.")}
 		} else {
-			body = diffLines(parseDiff(d.Diff), mainW)
+			rows, shown, total := filterDiff(parseDiff(d.Diff), search.query)
+			body = diffLines(rows, mainW)
+			// Above the tabs' rule, so it stays visible while scrolling.
+			if search.typing || search.query != "" {
+				head = append(head, nil, findLine(search, shown, total))
+				if shown == 0 {
+					body = []line{text("Nothing matches. Press esc to clear the filter.")}
+				}
+			}
 		}
 	}
-	return frame(head, body, side, "m squash merge · 1-4 tabs · j/k scroll · space page · o browser · r refresh · esc list · q quit",
-		width, height, scroll)
+	keys := "m squash merge · 1-4 tabs · j/k scroll · space page · o browser · r refresh · esc list · q quit"
+	if tab == filesTab {
+		keys = "/ filter · n/N file · m squash merge · 1-4 tabs · j/k scroll · o browser · r refresh · esc list · q quit"
+	}
+	return frame(head, body, side, keys, width, height, scroll)
 }
 
 func overview(d *detail, width int, now time.Time) []line {
