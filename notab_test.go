@@ -20,7 +20,7 @@ var now = time.Date(2026, 12, 29, 12, 0, 0, 0, time.UTC)
 const listJSON = `[{"number":142,"title":"Add rate limiter","author":{"login":"budi"},"repository":{"nameWithOwner":"acme/api"},"updatedAt":"2026-12-29T10:00:00Z"},
 {"number":91,"title":"Perbarui navbar 🚀","isDraft":true,"author":{"login":"sari"},"repository":{"nameWithOwner":"acme/web"},"updatedAt":"2026-12-28T10:00:00Z"}]`
 
-const viewJSON = `{"number":142,"title":"Add rate limiter","state":"OPEN","baseRefName":"master","headRefName":"feat/limiter",
+const viewJSON = `{"number":142,"title":"Add rate limiter","state":"OPEN","baseRefName":"master","headRefName":"feat/limiter","headRefOid":"abc123",
 "author":{"login":"budi"},"body":"Limit requests.\r\n\r\nSee \u001b[2Jhere","comments":[{"author":{"login":"sari"},"body":"Config?","createdAt":"2026-12-29T11:00:00Z"}],
 "reviews":[{"author":{"login":"sari"},"body":"LGTM","state":"APPROVED","submittedAt":"2026-12-29T11:30:00Z"},{"author":{"login":"x"},"body":"","state":"COMMENTED"}],
 "latestReviews":[{"author":{"login":"sari"},"state":"APPROVED"},{"author":{"login":"a"},"state":"CHANGES_REQUESTED"},{"author":{"login":"b"},"state":"COMMENTED"}],

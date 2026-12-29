@@ -94,6 +94,7 @@ type detail struct {
 	IsDraft      bool     `json:"isDraft"`
 	Base         string   `json:"baseRefName"`
 	Head         string   `json:"headRefName"`
+	HeadOID      string   `json:"headRefOid"`
 	Author       user     `json:"author"`
 	Body         string   `json:"body"`
 	Comments     []remark `json:"comments"`
@@ -126,7 +127,7 @@ type detail struct {
 	DiffErr error  `json:"-"`
 }
 
-const detailFields = "number,title,state,isDraft,baseRefName,headRefName,author,body,comments,reviews," +
+const detailFields = "number,title,state,isDraft,baseRefName,headRefName,headRefOid,author,body,comments,reviews," +
 	"latestReviews,reviewRequests,commits,statusCheckRollup,assignees,labels,milestone,additions," +
 	"deletions,changedFiles,mergeable,reviewDecision,url"
 

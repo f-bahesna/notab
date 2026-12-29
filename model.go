@@ -22,6 +22,7 @@ type detailMsg struct {
 
 type model struct {
 	run   runner
+	auth  func(reason string) error // proves a person is at the keyboard
 	cache cache
 	open  func(repo string, number int) error
 	now   func() time.Time
@@ -42,10 +43,13 @@ type model struct {
 	tab, scroll  int
 	loading, err string // full screen states, used when there is nothing to show
 	seq          int    // ignores responses of requests the user has left
+
+	readSHA string // head commit first shown on this visit
+	merge   *mergeState
 }
 
 func newModel(run runner, store cache) model {
-	m := model{run: run, cache: store, now: time.Now, width: 100, height: 30,
+	m := model{run: run, auth: touchID, cache: store, now: time.Now, width: 100, height: 30,
 		open: func(repo string, number int) error {
 			_, err := run("pr", "view", itoa(number), "--repo", repo, "--web")
 			return err
@@ -121,13 +125,15 @@ func (m model) refreshDetail() (model, tea.Cmd) {
 // the list says the pull request changed. Without a copy it waits for GitHub.
 func (m model) openDetail(repo string, number int) (model, tea.Cmd) {
 	m.tab, m.scroll, m.dErr, m.dBusy = 0, 0, "", false
+	m.readSHA = ""
 	var e detailEntry
 	if !m.cache.load(detailFile(repo, number), &e) {
 		m.loading, m.err = "Loading "+repo+" #"+itoa(number)+"…", ""
 		return m.fetchDetail(repo, number)
 	}
 	m.d, m.dFetched = e.detail(), e.FetchedAt
-	if m.stale(e.FetchedAt) || m.updatedAt(repo, number).After(e.UpdatedAt) {
+	m.readSHA = m.d.HeadOID
+	if m.d.HeadOID == "" || m.stale(e.FetchedAt) || m.updatedAt(repo, number).After(e.UpdatedAt) {
 		return m.refreshDetail()
 	}
 	m.seq++
@@ -194,11 +200,18 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			m.d, m.dFetched = msg.entry.detail(), msg.entry.FetchedAt
 			m.d.Diff, m.d.DiffErr = diff, diffErr
+			if m.readSHA == "" {
+				m.readSHA = m.d.HeadOID
+			}
 		case m.d == nil:
 			m.err = errText(msg.err)
 		default:
 			m.dErr = errText(msg.err)
 		}
+	case mergeCheckMsg:
+		return m.checked(msg), nil
+	case mergedMsg:
+		return m.merged(msg), nil
 	case tea.KeyMsg:
 		return m.key(msg.String())
 	}
@@ -206,6 +219,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m model) key(k string) (tea.Model, tea.Cmd) {
+	if m.merge != nil {
+		return m.mergeKey(k)
+	}
 	switch k {
 	case "q", "ctrl+c":
 		return m, tea.Quit
@@ -278,6 +294,8 @@ func (m model) detailKey(k string) (tea.Model, tea.Cmd) {
 		m.scroll -= max(m.height/2, 1)
 	case "r":
 		return m.refreshDetail()
+	case "m":
+		return m.startMerge()
 	case "o":
 		m.err = errText(m.open(m.d.Repo, m.d.Number))
 	}
@@ -289,6 +307,8 @@ func (m model) View() string {
 	width := max(m.width, minWidth)
 	var lines []string
 	switch {
+	case m.merge != nil:
+		lines = mergeScreen(m.merge, width, m.height)
 	case m.err != "":
 		lines = []string{fit(paint("Error:", red), width)}
 		lines = append(lines, wrap(m.err, width)...)
