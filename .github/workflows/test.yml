@@ -10,8 +10,8 @@ permissions:
 
 jobs:
   test:
-    # macOS so the Touch ID code is compiled too.
-    runs-on: macos-latest
+    # Linux starts quickly. The Touch ID code only builds on macOS, so it is not compiled here.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
