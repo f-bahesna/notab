@@ -24,6 +24,7 @@ type model struct {
 	run   runner
 	auth  func(reason string) error // proves a person is at the keyboard
 	cache cache
+	repo  string // "owner/name" of the folder notab was started in
 	open  func(repo string, number int) error
 	now   func() time.Time
 
@@ -48,14 +49,14 @@ type model struct {
 	merge   *mergeState
 }
 
-func newModel(run runner, store cache) model {
-	m := model{run: run, auth: touchID, cache: store, now: time.Now, width: 100, height: 30,
+func newModel(run runner, store cache, repo string) model {
+	m := model{run: run, auth: touchID, cache: store, repo: repo, now: time.Now, width: 100, height: 30,
 		open: func(repo string, number int) error {
 			_, err := run("pr", "view", itoa(number), "--repo", repo, "--web")
 			return err
 		}}
 	var e listEntry
-	if store.load(listFile, &e) {
+	if store.load(listFile(repo), &e) {
 		m.prs, m.listFetched = e.PRs, e.FetchedAt
 	} else {
 		m.loading = loadingList
@@ -68,12 +69,12 @@ const loadingList = "Loading your pull requests…"
 func (m model) stale(fetched time.Time) bool { return m.now().Sub(fetched) >= cacheTTL }
 
 func (m model) fetchList() tea.Cmd {
-	run, store, now := m.run, m.cache, m.now
+	run, store, now, repo := m.run, m.cache, m.now, m.repo
 	return func() tea.Msg {
-		prs, err := listAssigned(run)
+		prs, err := listAssigned(run, repo)
 		e := listEntry{FetchedAt: now(), PRs: prs}
 		if err == nil {
-			store.save(listFile, e)
+			store.save(listFile(repo), e)
 		}
 		return listMsg{e, err}
 	}
@@ -264,7 +265,7 @@ func (m model) listKey(k string) (tea.Model, tea.Cmd) {
 	case k == "r":
 		return m.refreshList()
 	}
-	_, m.listScroll = listScreen(m.prs, m.cursor, m.width, m.height, m.listScroll, m.now(), "")
+	_, m.listScroll = listScreen(m.repo, m.prs, m.cursor, m.width, m.height, m.listScroll, m.now(), "")
 	if pick < 0 || pick >= len(m.prs) {
 		return m, nil
 	}
@@ -319,7 +320,7 @@ func (m model) View() string {
 		lines, _ = detailScreen(m.d, m.tab, width, m.height, m.scroll, m.now(),
 			freshness(m.dFetched, m.now(), m.dBusy, m.dErr))
 	default:
-		lines, _ = listScreen(m.prs, m.cursor, width, m.height, m.listScroll, m.now(),
+		lines, _ = listScreen(m.repo, m.prs, m.cursor, width, m.height, m.listScroll, m.now(),
 			freshness(m.listFetched, m.now(), m.listBusy, m.listErr))
 	}
 	return strings.Join(lines, "\n")

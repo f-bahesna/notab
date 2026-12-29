@@ -36,7 +36,9 @@ type detailEntry struct {
 	Detail    detail
 }
 
-const listFile = "list.json"
+func listFile(repo string) string {
+	return "list_" + strings.ReplaceAll(repo, "/", "_") + ".json"
+}
 
 func detailFile(repo string, number int) string {
 	return strings.ReplaceAll(repo, "/", "_") + "_" + itoa(number) + ".json"

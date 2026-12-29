@@ -131,9 +131,9 @@ const detailFields = "number,title,state,isDraft,baseRefName,headRefName,headRef
 	"latestReviews,reviewRequests,commits,statusCheckRollup,assignees,labels,milestone,additions," +
 	"deletions,changedFiles,mergeable,reviewDecision,url"
 
-// listAssigned returns the open pull requests assigned to the logged in user.
-func listAssigned(run runner) ([]summary, error) {
-	out, err := run("search", "prs", "--state=open", "--assignee=@me", "--sort=updated", "--limit=100",
+// listAssigned returns the open pull requests of repo that are assigned to the logged in user.
+func listAssigned(run runner, repo string) ([]summary, error) {
+	out, err := run("search", "prs", "--repo", repo, "--state=open", "--assignee=@me", "--sort=updated", "--limit=100",
 		"--json", "number,title,isDraft,author,repository,updatedAt")
 	if err != nil {
 		return nil, err

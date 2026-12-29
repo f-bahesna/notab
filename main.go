@@ -1,4 +1,4 @@
-// Command notab shows your assigned pull requests in the terminal.
+// Command notab shows your assigned pull requests of the current repository.
 package main
 
 import (
@@ -12,7 +12,12 @@ import (
 var itoa = strconv.Itoa
 
 func main() {
-	if _, err := tea.NewProgram(newModel(ghRun, defaultCache()), tea.WithAltScreen()).Run(); err != nil {
+	repo, err := currentRepo(".")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "notab:", err)
+		os.Exit(1)
+	}
+	if _, err = tea.NewProgram(newModel(ghRun, defaultCache(), repo), tea.WithAltScreen()).Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "notab:", err)
 		os.Exit(1)
 	}

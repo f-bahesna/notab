@@ -159,7 +159,7 @@ func (m model) merged(msg mergedMsg) model {
 		m.merge = m.merge.finish("Sent to GitHub, not merged yet", "It may be in a merge queue. Check the pull request.")
 	}
 	// The stored copies are now wrong.
-	m.cache.remove(listFile)
+	m.cache.remove(listFile(m.repo))
 	m.cache.remove(detailFile(m.merge.repo, m.merge.number))
 	m.listFetched = m.now().Add(-cacheTTL)
 	return m

@@ -21,7 +21,7 @@ notab
 
 ## The 10-second tour
 
-**1. Pick one.** Every open pull request assigned to you, newest first.
+**1. Pick one.** Run `notab` inside a project. It lists the open pull requests of that repository that are assigned to you, newest first.
 
 ![List of pull requests assigned to you](docs/list.png)
 
@@ -46,6 +46,17 @@ notab
 ```
 
 If your shell cannot find `notab`, add `$(go env GOPATH)/bin` to your `PATH`.
+
+## One project at a time
+
+`notab` reads the `origin` remote of the folder you are in, subfolders included.
+It refuses to start outside a git repository, without an `origin` remote, or when `origin` is not on github.com.
+
+```
+~/dev/project-a $ notab   # pull requests of project A
+~/dev/project-b $ notab   # pull requests of project B
+~/Downloads     $ notab   # notab: this folder is not a git repository. Run notab inside a project
+```
 
 ## Keys (all of them, promise)
 
