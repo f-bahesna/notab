@@ -122,8 +122,10 @@ func detailScreen(d *detail, tab, width, height, scroll int, now time.Time, stat
 	if title := bigTitle(subject(d.Title), inner, titleRows(height)); len(title) > 0 {
 		head = append(append(head, nil), title...)
 	}
-	// The full title is always there, whatever the big letters had to leave out.
-	head = append(head, paint(d.Title, bold))
+	// The full title follows only when the big letters do not say all of it.
+	if !saysAll(d.Title, inner, titleRows(height)) {
+		head = append(head, paint(d.Title, bold))
+	}
 	head = append(head, line{{state, color}, {"   " + d.Base + " ← " + d.Head, bold},
 		{fmt.Sprintf("   %s · %s   ", d.Author.id(), count(len(d.Commits), "commit")), plain},
 		{fmt.Sprintf("+%d", d.Additions), green}, {" ", plain}, {fmt.Sprintf("−%d", d.Deletions), red}})

@@ -106,6 +106,20 @@ func bigRows(title string, width int) [][][]rune {
 	return rows
 }
 
+// saysAll reports whether the big letters can carry the whole title: no label
+// left out, no character without a glyph, and no more rows than allowed.
+func saysAll(title string, width, maxRows int) bool {
+	if subject(title) != title || len(bigRows(title, width)) > maxRows {
+		return false
+	}
+	for _, r := range strings.ToUpper(clean(title)) {
+		if _, ok := font[r]; !ok && r != ' ' {
+			return false
+		}
+	}
+	return true
+}
+
 // bigTitle draws at most maxRows rows of block letters, ending in "…" when the
 // title is longer than that.
 func bigTitle(title string, width, maxRows int) []line {

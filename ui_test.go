@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"os"
 	"strings"
@@ -11,6 +12,8 @@ import (
 // The screens in testdata are the approved interface (see UI.md). Only run
 // go test -run TestInterface -update after the owner agreed to the change.
 var update = flag.Bool("update", false, "rewrite the approved screens")
+
+const sampleDiff = "diff --git a/limiter.go b/limiter.go\n@@ -10,4 +10,6 @@\n func Allow(ip string) bool {\n-\treturn true\n+\tbucket := getBucket(ip)\n+\treturn bucket.Take(1)\n }\ndiff --git a/middleware.go b/middleware.go\n@@ -21,3 +21,7 @@ func Limit(next http.Handler)\n-\tnext.ServeHTTP(w, r)\n+\tif !Allow(r.RemoteAddr) {\n+\t\tw.WriteHeader(http.StatusTooManyRequests)\n+\t\treturn\n+\t}\n+\tnext.ServeHTTP(w, r)\n"
 
 func TestInterfaceDoesNotChange(t *testing.T) {
 	at := now
@@ -24,21 +27,17 @@ func TestInterfaceDoesNotChange(t *testing.T) {
 		pr(141, "Return 404 for unknown accounts", "leo", false, 26),
 		pr(139, "Login with one-time password", "you", true, 5),
 	}
-	d := &detail{Repo: "acme/api-service", Number: 142, Title: "Add rate limiter", State: "OPEN", Base: "master", Head: "feat/limiter",
-		Author: user{Login: "maya"}, Body: "Limit each IP to 100 requests per minute. Over the limit, the API returns 429 with a Retry-After header.",
-		Comments:     []remark{{Author: user{Login: "leo"}, Body: "Can staging use a different limit from production?", CreatedAt: at.Add(-time.Hour)}},
-		LatestReview: []remark{{Author: user{Login: "leo"}, State: "APPROVED"}}, Requests: []user{{Login: "you"}},
-		Checks:    []check{{Name: "lint", Conclusion: "SUCCESS"}, {Name: "test", Conclusion: "SUCCESS"}, {Name: "build", Conclusion: "SUCCESS"}},
-		Assignees: []user{{Login: "you"}}, Additions: 84, Deletions: 12, ChangedFiles: 2, Mergeable: "MERGEABLE", ReviewDecision: "REVIEW_REQUIRED",
-		Diff: "diff --git a/limiter.go b/limiter.go\n@@ -10,4 +10,6 @@\n func Allow(ip string) bool {\n-\treturn true\n+\tbucket := getBucket(ip)\n+\treturn bucket.Take(1)\n }\n",
-	}
-	for range 3 {
-		d.Commits = append(d.Commits, struct {
-			OID      string    `json:"oid"`
-			Headline string    `json:"messageHeadline"`
-			Date     time.Time `json:"committedDate"`
-			Authors  []user    `json:"authors"`
-		}{OID: "a1f9c02", Headline: "Add token bucket", Date: at.Add(-3 * time.Hour), Authors: []user{{Login: "maya"}}})
+	ago := func(hours int) string { return at.Add(-time.Duration(hours) * time.Hour).Format(time.RFC3339) }
+	d := &detail{Repo: "acme/api-service", Diff: sampleDiff}
+	if err := json.Unmarshal([]byte(`{"number":142,"title":"Add rate limiter","state":"OPEN","baseRefName":"master","headRefName":"feat/limiter",
+"author":{"login":"maya"},"body":"Limit each IP to 100 requests per minute. Over the limit, the API returns 429 with a Retry-After header.",
+"comments":[{"author":{"login":"leo"},"body":"Can staging use a different limit from production?","createdAt":"`+ago(1)+`"}],
+"latestReviews":[{"author":{"login":"leo"},"state":"APPROVED"}],"reviewRequests":[{"login":"you"}],
+"commits":[{"oid":"a1f9c02"},{"oid":"7bd4e11"},{"oid":"c093ab5"}],
+"statusCheckRollup":[{"name":"lint","conclusion":"SUCCESS"},{"name":"test","conclusion":"SUCCESS"},{"name":"build","conclusion":"SUCCESS"}],
+"assignees":[{"login":"you"}],"labels":[{"name":"backend"},{"name":"api"}],"milestone":{"title":"v1.4"},
+"additions":84,"deletions":12,"changedFiles":2,"mergeable":"MERGEABLE","reviewDecision":"REVIEW_REQUIRED"}`), d); err != nil {
+		t.Fatal(err)
 	}
 	long := *d
 	long.Title = "[inventory][ABC-3315] (feat): stock count email notifications"

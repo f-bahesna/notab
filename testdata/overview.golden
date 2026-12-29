@@ -4,7 +4,6 @@
 │ [1m▄▀▄ █▀▄ █▀▄    █▀▄ ▄▀▄ ▀█▀ █▀▀    █   ▀█▀ █▄█ ▀█▀ ▀█▀ █▀▀ █▀▄[0m                                              │
 │ [1m█▀█ █ █ █ █    █▀▄ █▀█  █  █▀▀    █    █  █ █  █   █  █▀▀ █▀▄[0m                                              │
 │ [1m▀ ▀ ▀▀  ▀▀     ▀ ▀ ▀ ▀  ▀  ▀▀▀    ▀▀▀ ▀▀▀ ▀ ▀ ▀▀▀  ▀  ▀▀▀ ▀ ▀[0m                                              │
-│ [1mAdd rate limiter[0m                                                                                           │
 │ [32m● Open[0m[1m   master ← feat/limiter[0m   maya · 3 commits   [32m+84[0m [31m−12[0m                                                │
 │                                                                                                            │
 │ [1;7m[1 Overview][0m     2 Commits 3      3 Checks 3      4 Files changed 2                                        │
@@ -17,11 +16,11 @@
 │ ╭ leo · 1 hour ago ───────────────────────────────────────────────────────╮ │   you                        │
 │ │ Can staging use a different limit from production?                      │ │                              │
 │ ╰─────────────────────────────────────────────────────────────────────────╯ │ [1mLabels[0m                       │
-│                                                                             │   -                          │
-│ ╭ Status ─────────────────────────────────────────────────────────────────╮ │                              │
-│ │ [32m✓ All checks have passed[0m                                                │ │ [1mMilestone[0m                    │
-│ │ [32m✓ No conflicts with the base branch[0m                                     │ │   -                          │
-│ │ [33m● Review required[0m                                                       │ │                              │
+│                                                                             │   [backend]                  │
+│ ╭ Status ─────────────────────────────────────────────────────────────────╮ │   [api]                      │
+│ │ [32m✓ All checks have passed[0m                                                │ │                              │
+│ │ [32m✓ No conflicts with the base branch[0m                                     │ │ [1mMilestone[0m                    │
+│ │ [33m● Review required[0m                                                       │ │   v1.4                       │
 │ ╰─────────────────────────────────────────────────────────────────────────╯ │                              │
 ├─────────────────────────────────────────────────────────────────────────────┴──────────────────────────────┤
 │ [2mm squash merge · 1-4 tabs · j/k scroll · space page · o browser · r refresh · esc list · q quit[0m            │

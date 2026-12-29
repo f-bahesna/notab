@@ -22,6 +22,17 @@ func TestSubject(t *testing.T) {
 	}
 }
 
+func TestSaysAll(t *testing.T) {
+	for title, want := range map[string]bool{
+		"Add rate limiter": true, "docs: add the step": false, "Fix héllo": false,
+		"a very long title that cannot fit in one row of this narrow terminal at all": false,
+	} {
+		if got := saysAll(title, 116, 1); got != want {
+			t.Errorf("saysAll(%q) = %v", title, got)
+		}
+	}
+}
+
 func TestBigTitleIsAlwaysBig(t *testing.T) {
 	long := "open role page and warehouse customer lookups to their own permissions (part 2) [x] a_b/c #1 & \"q\" 'r' é🚀 ok?!"
 	for _, width := range []int{56, 76, 116, 216} {

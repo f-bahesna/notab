@@ -9,7 +9,7 @@ The detail screen always has these parts, in this order:
 
 1. Breadcrumb and data age.
 2. Big title.
-3. Full title, one bold line.
+3. Full title, one bold line, only when the big letters do not say all of it.
 4. State, `base ← branch`, author, commits, added and removed lines.
 5. Tabs: `1 Overview`, `2 Commits`, `3 Checks`, `4 Files changed`.
 6. Content, with the sidebar on the right.
@@ -22,6 +22,7 @@ Its sections are Reviewers, Assignees, Labels and Milestone.
 
 - The title is always drawn in block letters, never replaced by plain text because it is long or has symbols.
 - Leading `[tags]` and a `type:` marker are left out of the big letters. The full title line keeps them.
+- A title the big letters show completely is not repeated below them.
 - At most 2 rows of block letters. A longer title ends in `…`.
 - Terminal height decides the rows: 34 lines or more gives 2, 24 to 33 gives 1, below 24 gives none.
 - Characters without a block glyph, such as emoji, are left out of the big letters.
