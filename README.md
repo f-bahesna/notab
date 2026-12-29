@@ -38,8 +38,10 @@ notab
 You need [Go](https://go.dev) 1.25 or newer and the [GitHub CLI](https://cli.github.com).
 
 ```sh
+git clone https://github.com/f-bahesna/notab
+cd notab
 gh auth login   # once, if you have not already
-go install .    # run inside this folder
+go install .
 notab
 ```
 
