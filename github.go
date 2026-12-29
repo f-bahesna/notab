@@ -125,6 +125,7 @@ type detail struct {
 	Repo    string `json:"-"`
 	Diff    string `json:"-"`
 	DiffErr error  `json:"-"`
+	Bot     string `json:"-"` // name of the review bot that can be asked
 }
 
 const detailFields = "number,title,state,isDraft,baseRefName,headRefName,headRefOid,author,body,comments,reviews," +
