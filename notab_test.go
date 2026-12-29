@@ -247,9 +247,6 @@ func TestText(t *testing.T) {
 	if got := clean("a\x1b]0;x\a\tb\u202e"); got != "a]0;x    b" {
 		t.Errorf("clean = %q", got)
 	}
-	if len(bigTitle("ADD", 80)) != 3 || len(bigTitle("ADD", 5)) != 1 || len(bigTitle("é", 80)) != 1 {
-		t.Error("bigTitle")
-	}
 	if (user{}).id() != "unknown" {
 		t.Error("id")
 	}

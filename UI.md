@@ -1,0 +1,52 @@
+# Interface rules
+
+These rules keep the screens stable.
+Change a rule only when the owner asks for it, and change the rule, the code and the approved screens in the same pull request.
+
+## Layout
+
+The detail screen always has these parts, in this order:
+
+1. Breadcrumb and data age.
+2. Big title.
+3. Full title, one bold line.
+4. State, `base ← branch`, author, commits, added and removed lines.
+5. Tabs: `1 Overview`, `2 Commits`, `3 Checks`, `4 Files changed`.
+6. Content, with the sidebar on the right.
+7. Key help.
+
+The sidebar is 28 columns, shows from 100 columns of width, and is hidden on Files changed.
+Its sections are Reviewers, Assignees, Labels and Milestone.
+
+## Title
+
+- The title is always drawn in block letters, never replaced by plain text because it is long or has symbols.
+- Leading `[tags]` and a `type:` marker are left out of the big letters. The full title line keeps them.
+- At most 2 rows of block letters. A longer title ends in `…`.
+- Terminal height decides the rows: 34 lines or more gives 2, 24 to 33 gives 1, below 24 gives none.
+- Characters without a block glyph, such as emoji, are left out of the big letters.
+
+## Colors
+
+| Color | Meaning |
+|---|---|
+| Green | passed, open, added line |
+| Red | failed, closed, removed line |
+| Yellow | pending, draft |
+| Cyan | file and hunk headers |
+| Dim | age and key help |
+| Inverted | the selected row or tab |
+
+## Keys
+
+A key keeps its meaning.
+A new action gets a new key and appears in the key help.
+
+## Approved screens
+
+`testdata/*.golden` holds the approved screens, and `TestInterfaceDoesNotChange` fails on any difference, colors included.
+After the owner approves a change, run:
+
+```sh
+go test -run TestInterface -update
+```

@@ -119,11 +119,11 @@ func detailScreen(d *detail, tab, width, height, scroll int, now time.Time, stat
 		state, color = "● Draft", yellow
 	}
 	head := []line{join(text(fmt.Sprintf("%s  >  Pull requests  >  #%d", d.Repo, d.Number)), paint("   "+status, dim))}
-	if title := bigTitle(d.Title, inner); len(title) > 1 {
+	if title := bigTitle(subject(d.Title), inner, titleRows(height)); len(title) > 0 {
 		head = append(append(head, nil), title...)
-	} else {
-		head = append(head, title...)
 	}
+	// The full title is always there, whatever the big letters had to leave out.
+	head = append(head, paint(d.Title, bold))
 	head = append(head, line{{state, color}, {"   " + d.Base + " ← " + d.Head, bold},
 		{fmt.Sprintf("   %s · %s   ", d.Author.id(), count(len(d.Commits), "commit")), plain},
 		{fmt.Sprintf("+%d", d.Additions), green}, {" ", plain}, {fmt.Sprintf("−%d", d.Deletions), red}})

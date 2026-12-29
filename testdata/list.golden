@@ -1,0 +1,16 @@
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ [1mnotab  >  acme/api-service  >  Pull requests assigned to you[0m                                               │
+│ 3 open pull requests[2m   updated just now[0m                                                                    │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ [1;7m>  1  Add rate limiter[0m                                                                                     │
+│ [2m      acme/api-service #142 · maya · updated 2 hours ago[0m                                                   │
+│                                                                                                            │
+│    2  Return 404 for unknown accounts                                                                      │
+│ [2m      acme/api-service #141 · leo · updated 1 day ago[0m                                                      │
+│                                                                                                            │
+│    3  [draft] Login with one-time password                                                                 │
+│ [2m      acme/api-service #139 · you · updated 5 hours ago[0m                                                    │
+│                                                                                                            │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ [2m1-9 open · j/k move · enter open · r refresh · q quit[0m                                                      │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
