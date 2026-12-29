@@ -26,7 +26,7 @@ func (c *counter) run(args ...string) ([]byte, error) {
 // open starts notab on the given cache at a moment in time.
 func open(t *testing.T, gh *counter, store cache, at *time.Time) model {
 	t.Helper()
-	m := newModel(gh.run, store)
+	m := newModel(gh.run, store, testRepo)
 	m.now = func() time.Time { return *at }
 	if cmd := m.Init(); cmd != nil {
 		next, _ := m.Update(cmd())
@@ -57,7 +57,7 @@ func TestCacheAvoidsRequests(t *testing.T) {
 		t.Fatalf("stale cache made %d calls", gh.calls)
 	}
 
-	info, err := os.Stat(filepath.Join(store.dir, listFile))
+	info, err := os.Stat(filepath.Join(store.dir, listFile(testRepo)))
 	if err != nil || info.Mode().Perm() != 0o600 {
 		t.Errorf("list file: %v %v", info, err)
 	}
@@ -72,7 +72,7 @@ func TestStaleCopyShowsWhileRefreshingAndSurvivesFailure(t *testing.T) {
 
 	at = now.Add(time.Hour)
 	gh.failing = true
-	m := newModel(gh.run, store)
+	m := newModel(gh.run, store, testRepo)
 	m.now = func() time.Time { return at }
 	cmd := m.Init()
 	contains(t, screen(t, m), "Add rate limiter", "updated 1 hour ago")
@@ -138,17 +138,17 @@ func TestRetryAfterBrowserErrorOnList(t *testing.T) {
 
 func TestBrokenCache(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, listFile), []byte("{broken"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, listFile(testRepo)), []byte("{broken"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	var e listEntry
-	if (cache{dir}).load(listFile, &e) || (cache{}).load(listFile, &e) {
+	if (cache{dir}).load(listFile(testRepo), &e) || (cache{}).load(listFile(testRepo), &e) {
 		t.Error("broken or disabled cache was used")
 	}
 	// None of these may panic or leave files behind.
 	(cache{}).save("a", 1)
 	(cache{dir}).save("a", func() {})
-	(cache{filepath.Join(dir, listFile, "x")}).save("a", 1)
+	(cache{filepath.Join(dir, listFile(testRepo), "x")}).save("a", 1)
 	ro := t.TempDir()
 	if err := os.Chmod(ro, 0o500); err != nil {
 		t.Fatal(err)
@@ -169,7 +169,7 @@ func TestBrokenCache(t *testing.T) {
 
 func TestEscapeDuringFirstLoadAndRetryOnDetail(t *testing.T) {
 	gh := &counter{failing: true}
-	m := newModel(gh.run, cache{})
+	m := newModel(gh.run, cache{}, testRepo)
 	cmd := m.Init()
 	m = press(t, m, "esc")
 	next, _ := m.Update(cmd())

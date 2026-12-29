@@ -198,7 +198,7 @@ func TestCachedCopyWithoutHeadCommitIsRefreshed(t *testing.T) {
 	}
 	m.merge = &mergeState{repo: "acme/api", number: 142}
 	m = m.merged(mergedMsg{state: "MERGED"})
-	if store.load(listFile, &listEntry{}) || store.load(detailFile("acme/api", 142), &e) {
+	if store.load(listFile(testRepo), &listEntry{}) || store.load(detailFile("acme/api", 142), &e) {
 		t.Error("stale copies kept after merging")
 	}
 }

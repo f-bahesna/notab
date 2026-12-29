@@ -72,8 +72,8 @@ func boxed(title string, content []line, width int) []line {
 	return append(out, text("╰"+strings.Repeat("─", width-2)+"╯"))
 }
 
-func listScreen(prs []summary, cursor, width, height, scroll int, now time.Time, status string) ([]string, int) {
-	head := []line{paint("notab  >  Pull requests assigned to you", bold),
+func listScreen(repo string, prs []summary, cursor, width, height, scroll int, now time.Time, status string) ([]string, int) {
+	head := []line{paint("notab  >  "+repo+"  >  Pull requests assigned to you", bold),
 		join(text(count(len(prs), "open pull request")), paint("   "+status, dim))}
 	var body []line
 	for i, p := range prs {
@@ -92,7 +92,7 @@ func listScreen(prs []summary, cursor, width, height, scroll int, now time.Time,
 			nil)
 	}
 	if len(prs) == 0 {
-		body = []line{text("No open pull request is assigned to you.")}
+		body = []line{text("No open pull request in " + repo + " is assigned to you.")}
 	}
 	// Keep the selected entry (3 rows) visible.
 	room := max(height-len(head)-5, 1)

@@ -17,6 +17,8 @@ var ansi = regexp.MustCompile("\x1b\\[[0-9;]*m")
 
 var now = time.Date(2026, 12, 29, 12, 0, 0, 0, time.UTC)
 
+const testRepo = "acme/api"
+
 const listJSON = `[{"number":142,"title":"Add rate limiter","author":{"login":"budi"},"repository":{"nameWithOwner":"acme/api"},"updatedAt":"2026-12-29T10:00:00Z"},
 {"number":91,"title":"Perbarui navbar 🚀","isDraft":true,"author":{"login":"sari"},"repository":{"nameWithOwner":"acme/web"},"updatedAt":"2026-12-28T10:00:00Z"}]`
 
@@ -64,7 +66,7 @@ func press(t *testing.T, m model, keys ...string) model {
 
 func started(t *testing.T, run runner) model {
 	t.Helper()
-	m := newModel(run, cache{})
+	m := newModel(run, cache{}, testRepo)
 	m.now = func() time.Time { return now }
 	next, _ := m.Update(m.Init()())
 	return next.(model)
@@ -170,7 +172,7 @@ func TestBrowserAndQuit(t *testing.T) {
 	m.open = func(string, int) error { return errors.New("no browser") }
 	contains(t, screen(t, press(t, m, "o")), "no browser")
 	// The default opener goes through gh.
-	if err := newModel(fakeRun, cache{}).open("acme/api", 1); err != nil {
+	if err := newModel(fakeRun, cache{}, testRepo).open("acme/api", 1); err != nil {
 		t.Error(err)
 	}
 	for _, k := range []string{"q", "ctrl+c"} {
@@ -204,7 +206,7 @@ func TestErrorsAndStaleResponses(t *testing.T) {
 	contains(t, screen(t, press(t, m, "r")), "not logged in")
 
 	bad := func(...string) ([]byte, error) { return []byte("nope"), nil }
-	if _, err := listAssigned(bad); err == nil {
+	if _, err := listAssigned(bad, testRepo); err == nil {
 		t.Error("bad list accepted")
 	}
 	if _, err := loadDetail(bad, "a/b", 1); err == nil {
