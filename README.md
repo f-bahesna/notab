@@ -31,6 +31,10 @@ notab
 
 ![Side by side diff](docs/files.png)
 
+**4. Press `m`.** Type the pull request number, press `enter`, touch the sensor. Squashed and merged.
+
+![Squash and merge confirmation: branches, checks and the number to type](docs/merge.png)
+
 *All screenshots use made-up data.*
 
 ## Install
