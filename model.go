@@ -45,6 +45,7 @@ type model struct {
 	loading, err string // full screen states, used when there is nothing to show
 	seq          int    // ignores responses of requests the user has left
 
+	find    findState
 	readSHA string // head commit first shown on this visit
 	merge   *mergeState
 }
@@ -126,7 +127,7 @@ func (m model) refreshDetail() (model, tea.Cmd) {
 // the list says the pull request changed. Without a copy it waits for GitHub.
 func (m model) openDetail(repo string, number int) (model, tea.Cmd) {
 	m.tab, m.scroll, m.dErr, m.dBusy = 0, 0, "", false
-	m.readSHA = ""
+	m.readSHA, m.find = "", findState{}
 	var e detailEntry
 	if !m.cache.load(detailFile(repo, number), &e) {
 		m.loading, m.err = "Loading "+repo+" #"+itoa(number)+"…", ""
@@ -214,6 +215,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case mergedMsg:
 		return m.merged(msg), nil
 	case tea.KeyMsg:
+		if m.find.typing && m.merge == nil && m.loading == "" && m.err == "" {
+			return m.typeKey(msg)
+		}
 		return m.key(msg.String())
 	}
 	return m, nil
@@ -275,7 +279,25 @@ func (m model) listKey(k string) (tea.Model, tea.Cmd) {
 
 func (m model) detailKey(k string) (tea.Model, tea.Cmd) {
 	switch k {
+	case "/":
+		if m.tab == filesTab {
+			m.find.typing, m.scroll = true, 0
+		}
+		return m, nil
+	case "n", "N":
+		if m.tab == filesTab {
+			step := 1
+			if k == "N" {
+				step = -1
+			}
+			m = m.jumpFile(step)
+		}
 	case "esc", "backspace":
+		// The first esc clears the filter, the next one leaves the pull request.
+		if m.tab == filesTab && m.find.query != "" {
+			m.find, m.scroll = findState{}, 0
+			return m, nil
+		}
 		m.d = nil
 		m.seq++
 		m.dBusy = false
@@ -300,7 +322,7 @@ func (m model) detailKey(k string) (tea.Model, tea.Cmd) {
 	case "o":
 		m.err = errText(m.open(m.d.Repo, m.d.Number))
 	}
-	_, m.scroll = detailScreen(m.d, m.tab, max(m.width, minWidth), m.height, m.scroll, m.now(), "")
+	_, m.scroll = detailScreen(m.d, m.tab, max(m.width, minWidth), m.height, m.scroll, m.now(), "", m.find)
 	return m, nil
 }
 
@@ -318,7 +340,7 @@ func (m model) View() string {
 		lines = []string{m.loading, "", "esc cancel · q quit"}
 	case m.d != nil:
 		lines, _ = detailScreen(m.d, m.tab, width, m.height, m.scroll, m.now(),
-			freshness(m.dFetched, m.now(), m.dBusy, m.dErr))
+			freshness(m.dFetched, m.now(), m.dBusy, m.dErr), m.find)
 	default:
 		lines, _ = listScreen(m.repo, m.prs, m.cursor, width, m.height, m.listScroll, m.now(),
 			freshness(m.listFetched, m.now(), m.listBusy, m.listErr))

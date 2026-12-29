@@ -53,6 +53,10 @@ func TestInterfaceDoesNotChange(t *testing.T) {
 			l, _ := detailScreen(&long, 0, 110, 40, 0, at, "updated just now")
 			return l
 		},
+		"files-filter": func() []string {
+			l, _ := detailScreen(d, 3, 110, 60, 0, at, "updated just now", findState{query: "limiter", typing: true})
+			return l
+		},
 		"merge": func() []string {
 			return mergeScreen(&mergeState{phase: mergeConfirm, repo: "acme/api-service", number: 142, typed: "142", fresh: d}, 110, 40)
 		},
