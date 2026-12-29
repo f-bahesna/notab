@@ -1,23 +1,43 @@
 <p align="center">
-  <img src="docs/overview.png" alt="notab showing a pull request: title, branches, tabs, comments, checks and reviewers" width="900">
+  <img src="docs/merge.png" alt="notab asking for the pull request number before a Touch ID confirmed squash and merge" width="900">
 </p>
 
 <h1 align="center">notab</h1>
 
-<p align="center"><b>Your pull requests, no browser tab needed.</b></p>
+<p align="center"><b>Merge that needs your finger.</b><br>Read and squash merge pull requests from your terminal, no browser tab needed.</p>
 
 ---
 
-You only wanted to check one pull request.
-You opened the browser.
-Forty minutes later you have nine tabs, one of them is about mechanical keyboards, and you forgot what you were coding.
+Your AI agent has a shell.
+That shell has your `gh` login.
+So who exactly is allowed to press "merge"?
 
-`notab` is for that moment.
-Type five letters, read the pull request, press `q`, and you are still in your terminal with your train of thought.
+In `notab`, the answer is: whoever can touch the sensor.
+A script can press `m` and type the pull request number. It cannot put your finger on your Mac.
 
-```sh
-notab
 ```
+m  →  142  →  enter  →  👆 Touch ID  →  ✓ Squashed and merged
+```
+
+## What has to be true before your finger matters
+
+`notab` reads the pull request from GitHub again, then refuses if anything is off:
+
+| Refused when | Why |
+|---|---|
+| It is a draft, closed, or has conflicts | Not ready |
+| A check is failing or running, or none has run | Not proven |
+| A review is missing or changes were requested | Not agreed |
+| The branch has commits you have not seen | Not what you read |
+
+GitHub receives the exact commit you reviewed (`--match-head-commit`), and `notab` never uses `--admin`, so repository rules still apply.
+No fingerprint, no merge: there is no password fallback.
+Merging needs macOS with Touch ID. Everything else works without it.
+
+**Know the limit.**
+This guards the `m` key in `notab`.
+It does not stop other programs that already have your `gh` login, or someone who changes the code of `notab` and rebuilds it.
+Protect your branches on GitHub too: require pull requests and passing checks.
 
 ## The 10-second tour
 
@@ -25,15 +45,15 @@ notab
 
 ![List of pull requests assigned to you](docs/list.png)
 
-**2. Press `1`.** You get the whole story, like the screenshot at the top.
+**2. Press `1`.** You get the whole story: description, comments, checks and reviewers.
+
+![A pull request in notab](docs/overview.png)
 
 **3. Press `4`.** Old code on the left, new code on the right.
 
 ![Side by side diff](docs/files.png)
 
-**4. Press `m`.** Type the pull request number, press `enter`, touch the sensor. Squashed and merged.
-
-![Squash and merge confirmation: branches, checks and the number to type](docs/merge.png)
+**4. Press `m`.** Type the number, press `enter`, touch the sensor. That is the screen at the top.
 
 *All screenshots use made-up data.*
 
@@ -75,24 +95,6 @@ It refuses to start outside a git repository, without an `origin` remote, or whe
 | Detail | `esc` | Back to the list |
 | Anywhere | `r` | Fetch fresh data |
 | Anywhere | `q` | Back to work |
-
-## Squash and merge, with your finger on it
-
-Press `m` on a pull request, type its number, then confirm with Touch ID.
-A script or an AI agent can type the number, but it cannot touch the sensor.
-
-`notab` reads the pull request from GitHub again before asking, and refuses when:
-
-- it is a draft, closed, or has conflicts,
-- a check is failing or still running, or no check has run,
-- a review is missing or changes were requested,
-- the branch has commits you have not seen.
-
-GitHub receives the exact commit you reviewed (`--match-head-commit`), and repository rules still apply.
-Merging needs macOS with Touch ID.
-
-This protects the `m` key in `notab` only.
-It does not stop anything else that already has your `gh` login, so keep branch rules on your repositories.
 
 ## It remembers, so you do not wait
 
