@@ -90,8 +90,8 @@ It refuses to start outside a git repository, without an `origin` remote, or whe
 | List | `j` / `k`, `enter` | Move and open |
 | Detail | `1` `2` `3` `4` | Overview, Commits, Checks, Files changed |
 | Detail | `j` / `k`, `space`, `pgup` | Scroll |
-| Files changed | `/` | Filter by file name, or `?text` to search the code |
-| Files changed | `n` / `N` | Next or previous file |
+| Files changed | `/` | Search file names and code at once, with matches highlighted |
+| Files changed | `n` / `N` | Next or previous match, or file when not searching |
 | Detail | `m` | Squash and merge (needs Touch ID) |
 | Detail | `o` | Fine, open the browser |
 | Detail | `esc` | Back to the list |

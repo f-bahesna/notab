@@ -37,6 +37,8 @@ Its sections are Reviewers, Assignees, Labels and Milestone.
 | Cyan | file and hunk headers |
 | Dim | age and key help |
 | Inverted | the selected row or tab |
+| Black on yellow | search match |
+| Black on cyan | current search match |
 
 ## Keys
 
@@ -46,7 +48,10 @@ A new action gets a new key and appears in the key help.
 ## Filter
 
 `/` filters the Files changed tab, and only that tab.
-`name` matches file paths, `?text` matches diff content, and case is ignored.
+One query searches file paths and code at once, and case is ignored.
+A file whose path matches is shown whole, otherwise only its matching hunks.
+Matches are highlighted and long lines wrap, so no match is cut off.
+`n` and `N` move between matches while searching, and between files otherwise.
 The filter line sits under the tabs and shows how many files match.
 It exists only while a filter is being typed or is set.
 The first `esc` clears the filter, the next one returns to the list.

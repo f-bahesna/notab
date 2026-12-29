@@ -8,16 +8,16 @@
 │                                                                                                            │
 │  1 Overview      2 Commits 3      3 Checks 3     [1;7m[4 Files changed 2][0m                                       │
 │                                                                                                            │
-│ [1m/ limiter▌[0m[2m   1 of 2 files[0m                                                                                  │
+│ [1m/ bucket▌[0m[2m   1 of 2 files · 3 matches · 1/3[0m                                                                 │
 ├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ [1mOLD                                                 │ NEW[0m                                                  │
 │ ────────────────────────────────────────────────────┼───────────────────────────────────────────────────── │
-│ [36m■ limiter.go[0m                                                                                               │
+│ [36m■ [0m[36mlimiter.go[0m                                                                                               │
 │ [36m@@ -10,4 +10,6 @@[0m                                                                                          │
 │  func Allow(ip string) bool {                       │  func Allow(ip string) bool {                        │
-│ [31m-    return true                                   [0m │ [32m+    bucket := getBucket(ip)[0m                         │
-│                                                     │ [32m+    return bucket.Take(1)[0m                           │
+│ [31m-    return true[0m                                    │ [32m+    [0m[1;30;46mbucket[0m[32m := get[0m[30;43mBucket[0m[32m(ip)[0m                         │
+│                                                     │ [32m+    return [0m[30;43mbucket[0m[32m.Take(1)[0m                           │
 │  }                                                  │  }                                                   │
 ├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ [2m/ filter · n/N file · m squash merge · 1-4 tabs · j/k scroll · o browser · r refresh · esc list · q quit[0m   │
+│ [2m/ filter · n/N match · m squash merge · 1-4 tabs · j/k scroll · o browser · r refresh · esc list · q quit[0m  │
 ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
