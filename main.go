@@ -17,7 +17,14 @@ func main() {
 		fmt.Fprintln(os.Stderr, "notab:", err)
 		os.Exit(1)
 	}
-	if _, err = tea.NewProgram(newModel(ghRun, defaultCache(), repo), tea.WithAltScreen()).Run(); err != nil {
+	bot, err := reviewerFor(configPath(), repo)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "notab:", err)
+		os.Exit(1)
+	}
+	m := newModel(ghRun, defaultCache(), repo)
+	m.reviewer = bot
+	if _, err = tea.NewProgram(m, tea.WithAltScreen()).Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "notab:", err)
 		os.Exit(1)
 	}

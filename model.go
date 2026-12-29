@@ -48,6 +48,9 @@ type model struct {
 	find    findState
 	readSHA string // head commit first shown on this visit
 	merge   *mergeState
+
+	reviewer *reviewer // nil when this repository has none
+	ask      *askState
 }
 
 func newModel(run runner, store cache, repo string) model {
@@ -214,6 +217,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.checked(msg), nil
 	case mergedMsg:
 		return m.merged(msg), nil
+	case askedMsg:
+		return m.asked(msg), nil
 	case tea.KeyMsg:
 		if m.find.typing && m.merge == nil && m.loading == "" && m.err == "" {
 			return m.typeKey(msg)
@@ -226,6 +231,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m model) key(k string) (tea.Model, tea.Cmd) {
 	if m.merge != nil {
 		return m.mergeKey(k)
+	}
+	if m.ask != nil {
+		return m.askKey(k)
 	}
 	switch k {
 	case "q", "ctrl+c":
@@ -319,6 +327,10 @@ func (m model) detailKey(k string) (tea.Model, tea.Cmd) {
 		return m.refreshDetail()
 	case "m":
 		return m.startMerge()
+	case "a":
+		if m.reviewer != nil && m.tab != filesTab {
+			return m.startAsk(), nil
+		}
 	case "o":
 		m.err = errText(m.open(m.d.Repo, m.d.Number))
 	}
@@ -330,6 +342,8 @@ func (m model) View() string {
 	width := max(m.width, minWidth)
 	var lines []string
 	switch {
+	case m.ask != nil:
+		lines = askScreen(m.ask, width, m.height)
 	case m.merge != nil:
 		lines = mergeScreen(m.merge, width, m.height)
 	case m.err != "":
@@ -339,7 +353,11 @@ func (m model) View() string {
 	case m.loading != "":
 		lines = []string{m.loading, "", "esc cancel · q quit"}
 	case m.d != nil:
-		lines, _ = detailScreen(m.d, m.tab, width, m.height, m.scroll, m.now(),
+		shown := *m.d
+		if m.reviewer != nil {
+			shown.Bot = m.reviewer.Name
+		}
+		lines, _ = detailScreen(&shown, m.tab, width, m.height, m.scroll, m.now(),
 			freshness(m.dFetched, m.now(), m.dBusy, m.dErr), m.find)
 	default:
 		lines, _ = listScreen(m.repo, m.prs, m.cursor, width, m.height, m.listScroll, m.now(),

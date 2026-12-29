@@ -57,6 +57,15 @@ func TestInterfaceDoesNotChange(t *testing.T) {
 			l, _ := detailScreen(d, 3, 110, 60, 0, at, "updated just now", findState{query: "bucket", typing: true})
 			return l
 		},
+		"ask-review": func() []string {
+			return askScreen(&askState{bot: bot, repo: "acme/api-service", number: 142}, 110, 40)
+		},
+		"overview-reviewer": func() []string {
+			with := *d
+			with.Bot = bot.Name
+			l, _ := detailScreen(&with, 0, 110, 60, 0, at, "updated just now")
+			return l
+		},
 		"merge": func() []string {
 			return mergeScreen(&mergeState{phase: mergeConfirm, repo: "acme/api-service", number: 142, typed: "142", fresh: d}, 110, 40)
 		},

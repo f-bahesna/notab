@@ -56,6 +56,12 @@ The filter line sits under the tabs and shows how many files match.
 It exists only while a filter is being typed or is set.
 The first `esc` clears the filter, the next one returns to the list.
 
+## Review bot
+
+`a` asks the review bot of the repository, on every tab except Files changed.
+It is shown only when `~/.config/notab/config.json` names a bot for that repository.
+Nothing is posted before `enter` on the confirmation screen.
+
 ## Approved screens
 
 `testdata/*.golden` holds the approved screens, and `TestInterfaceDoesNotChange` fails on any difference, colors included.
