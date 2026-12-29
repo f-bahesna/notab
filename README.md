@@ -55,10 +55,29 @@ If your shell cannot find `notab`, add `$(go env GOPATH)/bin` to your `PATH`.
 | List | `j` / `k`, `enter` | Move and open |
 | Detail | `1` `2` `3` `4` | Overview, Commits, Checks, Files changed |
 | Detail | `j` / `k`, `space`, `pgup` | Scroll |
+| Detail | `m` | Squash and merge (needs Touch ID) |
 | Detail | `o` | Fine, open the browser |
 | Detail | `esc` | Back to the list |
 | Anywhere | `r` | Fetch fresh data |
 | Anywhere | `q` | Back to work |
+
+## Squash and merge, with your finger on it
+
+Press `m` on a pull request, type its number, then confirm with Touch ID.
+A script or an AI agent can type the number, but it cannot touch the sensor.
+
+`notab` reads the pull request from GitHub again before asking, and refuses when:
+
+- it is a draft, closed, or has conflicts,
+- a check is failing or still running, or no check has run,
+- a review is missing or changes were requested,
+- the branch has commits you have not seen.
+
+GitHub receives the exact commit you reviewed (`--match-head-commit`), and repository rules still apply.
+Merging needs macOS with Touch ID.
+
+This protects the `m` key in `notab` only.
+It does not stop anything else that already has your `gh` login, so keep branch rules on your repositories.
 
 ## It remembers, so you do not wait
 
@@ -79,7 +98,7 @@ It contains pull request text and code, so delete the folder if that machine sho
 
 ## What it does not do (yet)
 
-- It is **read-only**: no merge, approve or comment.
+- No approve or comment. Merging is squash only.
 - It lists pull requests **assigned** to you, not the ones that only request your review.
 - Markdown is shown as plain text.
 - Big block titles appear only for short titles made of letters, numbers, `-` and `:`. Other titles are shown in bold.

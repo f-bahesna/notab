@@ -158,7 +158,7 @@ func detailScreen(d *detail, tab, width, height, scroll int, now time.Time, stat
 			body = diffLines(parseDiff(d.Diff), mainW)
 		}
 	}
-	return frame(head, body, side, "1-4 tabs · j/k scroll · space page · o browser · r refresh · esc list · q quit",
+	return frame(head, body, side, "m squash merge · 1-4 tabs · j/k scroll · space page · o browser · r refresh · esc list · q quit",
 		width, height, scroll)
 }
 
