@@ -162,10 +162,11 @@ func detailScreen(d *detail, tab, width, height, scroll int, now time.Time, stat
 			body = []line{paint("Could not load the diff:", red), text(d.DiffErr.Error()), text("Press o to open it in the browser.")}
 		} else {
 			rows, shown, total := filterDiff(parseDiff(d.Diff), search.query)
-			body = diffLines(rows, mainW)
+			var hits []int
+			body, hits = diffLines(rows, mainW, search.query, search.current)
 			// Above the tabs' rule, so it stays visible while scrolling.
 			if search.typing || search.query != "" {
-				head = append(head, nil, findLine(search, shown, total))
+				head = append(head, nil, findLine(search, shown, total, len(hits)))
 				if shown == 0 {
 					body = []line{text("Nothing matches. Press esc to clear the filter.")}
 				}
@@ -174,7 +175,11 @@ func detailScreen(d *detail, tab, width, height, scroll int, now time.Time, stat
 	}
 	keys := "m squash merge · 1-4 tabs · j/k scroll · space page · o browser · r refresh · esc list · q quit"
 	if tab == filesTab {
-		keys = "/ filter · n/N file · m squash merge · 1-4 tabs · j/k scroll · o browser · r refresh · esc list · q quit"
+		jumps := "file"
+		if search.query != "" {
+			jumps = "match"
+		}
+		keys = "/ filter · n/N " + jumps + " · m squash merge · 1-4 tabs · j/k scroll · o browser · r refresh · esc list · q quit"
 	}
 	return frame(head, body, side, keys, width, height, scroll)
 }

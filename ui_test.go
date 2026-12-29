@@ -54,7 +54,7 @@ func TestInterfaceDoesNotChange(t *testing.T) {
 			return l
 		},
 		"files-filter": func() []string {
-			l, _ := detailScreen(d, 3, 110, 60, 0, at, "updated just now", findState{query: "limiter", typing: true})
+			l, _ := detailScreen(d, 3, 110, 60, 0, at, "updated just now", findState{query: "bucket", typing: true})
 			return l
 		},
 		"merge": func() []string {

@@ -290,7 +290,7 @@ func (m model) detailKey(k string) (tea.Model, tea.Cmd) {
 			if k == "N" {
 				step = -1
 			}
-			m = m.jumpFile(step)
+			m = m.jump(step)
 		}
 	case "esc", "backspace":
 		// The first esc clears the filter, the next one leaves the pull request.
