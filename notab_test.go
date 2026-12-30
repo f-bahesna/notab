@@ -33,10 +33,14 @@ const viewJSON = `{"number":142,"title":"Add rate limiter","state":"OPEN","baseR
 
 const diffText = "diff --git a/limiter.go b/limiter.go\nindex 1..2 100644\n--- a/limiter.go\n+++ b/limiter.go\n@@ -1,3 +1,4 @@\n func Allow() bool {\n-\treturn true\n+\tb := get()\n+\treturn b.Take()\n }\n\\ No newline at end of file\ndiff --git a/a.png b/a.png\nBinary files a/a.png and b/a.png differ\n"
 
+const methodsJSON = `{"mergeCommitAllowed":true,"squashMergeAllowed":true,"rebaseMergeAllowed":true}`
+
 func fakeRun(args ...string) ([]byte, error) {
 	switch args[0] + " " + args[1] {
 	case "search prs":
 		return []byte(listJSON), nil
+	case "repo view":
+		return []byte(methodsJSON), nil
 	case "pr view":
 		return []byte(viewJSON), nil
 	case "pr diff":
@@ -48,7 +52,7 @@ func fakeRun(args ...string) ([]byte, error) {
 func press(t *testing.T, m model, keys ...string) model {
 	t.Helper()
 	special := map[string]tea.KeyType{"enter": tea.KeyEnter, "esc": tea.KeyEsc, "down": tea.KeyDown,
-		"up": tea.KeyUp, "pgdown": tea.KeyPgDown, "pgup": tea.KeyPgUp, "ctrl+c": tea.KeyCtrlC, " ": tea.KeySpace}
+		"up": tea.KeyUp, "tab": tea.KeyTab, "pgdown": tea.KeyPgDown, "pgup": tea.KeyPgUp, "ctrl+c": tea.KeyCtrlC, " ": tea.KeySpace}
 	for _, k := range keys {
 		msg := tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(k)}
 		if code, ok := special[k]; ok {

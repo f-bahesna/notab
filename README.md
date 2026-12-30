@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/merge.png" alt="notab asking for the pull request number before a Touch ID confirmed squash and merge" width="900">
+  <img src="docs/merge.png" alt="notab asking for the pull request number before a Touch ID confirmed merge" width="900">
 </p>
 
 <h1 align="center">notab</h1>
 
-<p align="center"><b>Merge that needs your finger.</b><br>Read and squash merge pull requests from your terminal, no browser tab needed.</p>
+<p align="center"><b>Merge that needs your finger.</b><br>Read and merge pull requests from your terminal, no browser tab needed.</p>
 
 ---
 
@@ -16,8 +16,10 @@ In `notab`, the answer is: whoever can touch the sensor.
 A script can press `m` and type the pull request number. It cannot put your finger on your Mac.
 
 ```
-m  →  142  →  enter  →  👆 Touch ID  →  ✓ Squashed and merged
+m  →  142  →  enter  →  👆 Touch ID  →  ✓ Merged
 ```
+
+Press `tab` before `enter` to squash or rebase instead. Only the methods the repository allows are offered.
 
 ## What has to be true before your finger matters
 
@@ -92,7 +94,7 @@ It refuses to start outside a git repository, without an `origin` remote, or whe
 | Detail | `j` / `k`, `space`, `pgup` | Scroll |
 | Files changed | `/` | Search file names and code at once, with matches highlighted |
 | Files changed | `n` / `N` | Next or previous match, or file when not searching |
-| Detail | `m` | Squash and merge (needs Touch ID) |
+| Detail | `m` | Merge (needs Touch ID) |
 | Detail | `o` | Fine, open the browser |
 | Detail | `esc` | Back to the list |
 | Anywhere | `r` | Fetch fresh data |
@@ -117,7 +119,7 @@ It contains pull request text and code, so delete the folder if that machine sho
 
 ## What it does not do (yet)
 
-- No approve or comment. Merging is squash only.
+- No approve or comment.
 - It lists pull requests **assigned** to you, not the ones that only request your review.
 - Markdown is shown as plain text.
 - Big block titles appear only for short titles made of letters, numbers, `-` and `:`. Other titles are shown in bold.

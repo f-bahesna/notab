@@ -62,6 +62,13 @@ The first `esc` clears the filter, the next one returns to the list.
 It is shown only when `~/.config/notab/config.json` names a bot for that repository.
 Nothing is posted before `enter` on the confirmation screen.
 
+## Merge
+
+`m` opens the merge confirmation.
+It offers only the methods the repository allows, in this order: merge commit, squash and merge, rebase and merge.
+The first one is selected, and `tab` moves to the next.
+Nothing is merged before the number, `enter` and Touch ID.
+
 ## Approved screens
 
 `testdata/*.golden` holds the approved screens, and `TestInterfaceDoesNotChange` fails on any difference, colors included.

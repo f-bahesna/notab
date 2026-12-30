@@ -24,5 +24,5 @@
 │                                                     │ [32m+    }[0m                                               │
 │                                                     │ [32m+    next.ServeHTTP(w, r)[0m                            │
 ├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ [2m/ filter · n/N file · m squash merge · 1-4 tabs · j/k scroll · o browser · r refresh · esc list · q quit[0m   │
+│ [2m/ filter · n/N file · m merge · 1-4 tabs · j/k scroll · o browser · r refresh · esc list · q quit[0m          │
 ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯

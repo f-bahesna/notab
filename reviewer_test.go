@@ -79,7 +79,7 @@ func TestAskForReview(t *testing.T) {
 	m = started(t, run)
 	m.reviewer = &bot
 	m = press(t, m, "1")
-	contains(t, screen(t, m), "a ReviewBot · m squash merge")
+	contains(t, screen(t, m), "a ReviewBot · m merge")
 	if files := press(t, m, "4", "a"); files.ask != nil || strings.Contains(screen(t, files), "ReviewBot") {
 		t.Error("offered on Files changed")
 	}

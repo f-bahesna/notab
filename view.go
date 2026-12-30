@@ -173,17 +173,17 @@ func detailScreen(d *detail, tab, width, height, scroll int, now time.Time, stat
 			}
 		}
 	}
-	keys := "m squash merge · 1-4 tabs · j/k scroll · space page · o browser · r refresh · esc list · q quit"
+	keys := "m merge · 1-4 tabs · j/k scroll · space page · o browser · r refresh · esc list · q quit"
 	if d.Bot != "" {
 		// "space page" gives up its room so that "q quit" stays visible.
-		keys = "a " + d.Bot + " · m squash merge · 1-4 tabs · j/k scroll · o browser · r refresh · esc list · q quit"
+		keys = "a " + d.Bot + " · m merge · 1-4 tabs · j/k scroll · o browser · r refresh · esc list · q quit"
 	}
 	if tab == filesTab {
 		jumps := "file"
 		if search.query != "" {
 			jumps = "match"
 		}
-		keys = "/ filter · n/N " + jumps + " · m squash merge · 1-4 tabs · j/k scroll · o browser · r refresh · esc list · q quit"
+		keys = "/ filter · n/N " + jumps + " · m merge · 1-4 tabs · j/k scroll · o browser · r refresh · esc list · q quit"
 	}
 	return frame(head, body, side, keys, width, height, scroll)
 }
