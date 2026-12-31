@@ -67,7 +67,7 @@ func TestInterfaceDoesNotChange(t *testing.T) {
 			return l
 		},
 		"merge": func() []string {
-			return mergeScreen(&mergeState{phase: mergeConfirm, repo: "acme/api-service", number: 142, typed: "142", fresh: d}, 110, 40)
+			return mergeScreen(&mergeState{phase: mergeConfirm, repo: "acme/api-service", number: 142, typed: "142", fresh: d, methods: mergeMethods}, 110, 40)
 		},
 	}
 	for name, draw := range screens {

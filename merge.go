@@ -20,20 +20,64 @@ const (
 	mergeDone                       // showing the outcome
 )
 
+// mergeMethod is one of the ways GitHub can put a pull request on its base.
+type mergeMethod struct {
+	name   string // shown in the choice, and said to Touch ID
+	flag   string
+	result string // headline once merged
+}
+
+// mergeMethods is in the order they are offered; the first allowed one is preselected.
+var mergeMethods = []mergeMethod{
+	{"merge commit", "--merge", "✓ Merged"},
+	{"squash and merge", "--squash", "✓ Squashed and merged"},
+	{"rebase and merge", "--rebase", "✓ Rebased and merged"},
+}
+
+// allowedMethods reads which merge methods the repository settings permit.
+func allowedMethods(run runner, repo string) ([]mergeMethod, error) {
+	out, err := run("repo", "view", repo, "--json", "mergeCommitAllowed,squashMergeAllowed,rebaseMergeAllowed")
+	if err != nil {
+		return nil, err
+	}
+	var r struct {
+		Merge  bool `json:"mergeCommitAllowed"`
+		Squash bool `json:"squashMergeAllowed"`
+		Rebase bool `json:"rebaseMergeAllowed"`
+	}
+	if err := json.Unmarshal(out, &r); err != nil {
+		return nil, fmt.Errorf("read repository: %w", err)
+	}
+	var methods []mergeMethod
+	for i, allowed := range []bool{r.Merge, r.Squash, r.Rebase} {
+		if allowed {
+			methods = append(methods, mergeMethods[i])
+		}
+	}
+	if len(methods) == 0 {
+		return nil, errors.New("the repository allows no merge method")
+	}
+	return methods, nil
+}
+
 type mergeState struct {
 	phase  mergePhase
 	repo   string
 	number int
 	fresh  *detail
 	typed  string
-	title  string // outcome headline
-	lines  []string
+	// methods are the ones the repository allows, method is the selected one.
+	methods []mergeMethod
+	method  int
+	title   string // outcome headline
+	lines   []string
 }
 
 type mergeCheckMsg struct {
-	seq int
-	d   *detail
-	err error
+	seq     int
+	d       *detail
+	methods []mergeMethod
+	err     error
 }
 
 type mergedMsg struct {
@@ -97,7 +141,11 @@ func (m model) startMerge() (model, tea.Cmd) {
 	run, seq, repo, number := m.run, m.seq, m.d.Repo, m.d.Number
 	return m, func() tea.Msg {
 		d, err := viewNow(run, repo, number)
-		return mergeCheckMsg{seq, d, err}
+		if err != nil {
+			return mergeCheckMsg{seq: seq, err: err}
+		}
+		methods, err := allowedMethods(run, repo)
+		return mergeCheckMsg{seq, d, methods, err}
 	}
 }
 
@@ -111,7 +159,7 @@ func (m model) checked(msg mergeCheckMsg) model {
 		return m
 	}
 	if msg.err != nil {
-		m.merge = m.merge.finish("Not merged: could not read the pull request", msg.err.Error())
+		m.merge = m.merge.finish("Not merged: could not read from GitHub", msg.err.Error())
 		return m
 	}
 	if reasons := blockers(msg.d, m.readSHA); len(reasons) > 0 {
@@ -119,21 +167,22 @@ func (m model) checked(msg mergeCheckMsg) model {
 		return m
 	}
 	next := *m.merge
-	next.phase, next.fresh = mergeConfirm, msg.d
+	next.phase, next.fresh, next.methods = mergeConfirm, msg.d, msg.methods
 	m.merge = &next
 	return m
 }
 
-// squash asks for a fingerprint and only then merges exactly the reviewed commit.
-func (m model) squash() tea.Cmd {
+// runMerge asks for a fingerprint and only then merges exactly the reviewed commit.
+func (m model) runMerge() tea.Cmd {
 	run, auth := m.run, m.auth
 	repo, number, sha := m.merge.repo, m.merge.number, m.merge.fresh.HeadOID
+	method := m.merge.methods[m.merge.method]
 	return func() tea.Msg {
-		if err := auth(fmt.Sprintf("squash and merge %s #%d", repo, number)); err != nil {
+		if err := auth(fmt.Sprintf("%s %s #%d", method.name, repo, number)); err != nil {
 			return mergedMsg{err: errors.New("Touch ID: " + err.Error())}
 		}
 		// Never --admin: the repository rules must still apply.
-		if _, err := run("pr", "merge", itoa(number), "--repo", repo, "--squash", "--match-head-commit", sha); err != nil {
+		if _, err := run("pr", "merge", itoa(number), "--repo", repo, method.flag, "--match-head-commit", sha); err != nil {
 			return mergedMsg{err: err}
 		}
 		d, err := viewNow(run, repo, number)
@@ -153,7 +202,7 @@ func (m model) merged(msg mergedMsg) model {
 		m.merge = m.merge.finish("Not merged", msg.err.Error())
 		return m
 	case msg.state == "MERGED":
-		m.merge = m.merge.finish("✓ Squashed and merged")
+		m.merge = m.merge.finish(m.merge.methods[m.merge.method].result)
 	default:
 		// A merge queue accepts the command without merging yet.
 		m.merge = m.merge.finish("Sent to GitHub, not merged yet", "It may be in a merge queue. Check the pull request.")
@@ -188,6 +237,8 @@ func (m model) mergeKey(k string) (tea.Model, tea.Cmd) {
 		case k == "esc":
 			m.merge = nil
 			return m, nil
+		case k == "tab":
+			s.method = (s.method + 1) % len(s.methods)
 		case k == "backspace":
 			s.typed = s.typed[:max(len(s.typed)-1, 0)]
 		case len(k) == 1 && k >= "0" && k <= "9" && len(s.typed) < 10:
@@ -195,7 +246,7 @@ func (m model) mergeKey(k string) (tea.Model, tea.Cmd) {
 		case k == "enter" && s.typed == itoa(s.number):
 			s.phase = mergeRunning
 			m.merge = &s
-			return m, m.squash()
+			return m, m.runMerge()
 		}
 		m.merge = &s
 	case mergeDone:
@@ -211,7 +262,7 @@ func (m model) mergeKey(k string) (tea.Model, tea.Cmd) {
 }
 
 func mergeScreen(s *mergeState, width, height int) []string {
-	head := []line{paint(fmt.Sprintf("Squash and merge  %s #%d", s.repo, s.number), bold)}
+	head := []line{paint(fmt.Sprintf("Merge  %s #%d", s.repo, s.number), bold)}
 	var body []line
 	footer := "esc cancel · q quit"
 	add := func(l line) { body = append(body, l) }
@@ -225,9 +276,22 @@ func mergeScreen(s *mergeState, width, height int) []string {
 		add(checkSummary(s.fresh.Checks))
 		add(paint("✓ No conflicts with the base branch", green))
 		add(nil)
+		choice := text("Method: ")
+		for i, method := range s.methods {
+			color := plain
+			if i == s.method {
+				color = selected
+			}
+			choice = join(choice, paint(" "+method.name+" ", color))
+		}
+		add(choice)
+		add(nil)
 		add(text(fmt.Sprintf("Type %d and press enter, then confirm with Touch ID:", s.number)))
 		add(paint("> "+s.typed+"_", bold))
 		footer = "enter confirm · esc cancel · q quit"
+		if len(s.methods) > 1 {
+			footer = "tab method · " + footer
+		}
 	case mergeRunning:
 		add(text("Waiting for Touch ID and GitHub…"))
 		footer = "please wait"

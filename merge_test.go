@@ -15,12 +15,17 @@ type fakeGH struct {
 	viewErr    error
 	afterErr   error
 	mergeCalls [][]string
+	repo       string // merge settings, "" allows every method
+	repoErr    error
 }
 
 func (f *fakeGH) run(args ...string) ([]byte, error) {
 	if args[0] == "pr" && args[1] == "merge" {
 		f.mergeCalls = append(f.mergeCalls, args)
 		return nil, f.mergeErr
+	}
+	if args[0] == "repo" && args[1] == "view" && (f.repo != "" || f.repoErr != nil) {
+		return []byte(f.repo), f.repoErr
 	}
 	if args[0] == "pr" && args[1] == "view" {
 		if f.viewErr != nil {
@@ -54,10 +59,10 @@ func onDetail(t *testing.T, f *fakeGH, authErr error, asked *[]string) model {
 	return press(t, m, "1")
 }
 
-func TestSquashNeedsNumberThenTouchID(t *testing.T) {
+func TestMergeNeedsNumberThenTouchID(t *testing.T) {
 	f, asked := &fakeGH{}, []string{}
 	m := press(t, onDetail(t, f, nil, &asked), "m")
-	contains(t, screen(t, m), "Squash and merge  acme/api #142", "master ← feat/limiter", "Type 142")
+	contains(t, screen(t, m), "Merge  acme/api #142", "master ← feat/limiter", "Type 142", "tab method")
 
 	// A wrong or incomplete number does nothing.
 	m = press(t, m, "1", "4", "enter", "3", "enter", "backspace", "backspace", "x")
@@ -65,16 +70,75 @@ func TestSquashNeedsNumberThenTouchID(t *testing.T) {
 		t.Fatalf("merged without the right number: %v %v", asked, f.mergeCalls)
 	}
 	m = press(t, m, "4", "2", "enter")
-	if !slices.Equal(asked, []string{"squash and merge acme/api #142"}) {
+	if !slices.Equal(asked, []string{"merge commit acme/api #142"}) {
 		t.Fatalf("Touch ID asked %v", asked)
 	}
-	want := []string{"pr", "merge", "142", "--repo", "acme/api", "--squash", "--match-head-commit", "abc123"}
+	want := []string{"pr", "merge", "142", "--repo", "acme/api", "--merge", "--match-head-commit", "abc123"}
 	if len(f.mergeCalls) != 1 || !slices.Equal(f.mergeCalls[0], want) {
 		t.Fatalf("merge calls %v", f.mergeCalls)
 	}
-	contains(t, screen(t, m), "Squashed and merged")
+	contains(t, screen(t, m), "✓ Merged")
 	if m = press(t, m, "x"); m.d != nil || m.merge != nil {
 		t.Error("did not return to the list")
+	}
+}
+
+func TestTabChoosesTheMergeMethod(t *testing.T) {
+	for _, tc := range []struct {
+		tabs       int
+		flag, name string
+		result     string
+	}{
+		{0, "--merge", "merge commit", "✓ Merged"},
+		{1, "--squash", "squash and merge", "Squashed and merged"},
+		{2, "--rebase", "rebase and merge", "Rebased and merged"},
+		{3, "--merge", "merge commit", "✓ Merged"},
+	} {
+		f, asked := &fakeGH{}, []string{}
+		m := press(t, onDetail(t, f, nil, &asked), "m")
+		for range tc.tabs {
+			m = press(t, m, "tab")
+		}
+		m = press(t, m, "1", "4", "2", "enter")
+		if len(f.mergeCalls) != 1 || !slices.Contains(f.mergeCalls[0], tc.flag) {
+			t.Fatalf("%d tabs: merge calls %v", tc.tabs, f.mergeCalls)
+		}
+		if !slices.Equal(asked, []string{tc.name + " acme/api #142"}) {
+			t.Errorf("%d tabs: Touch ID asked %v", tc.tabs, asked)
+		}
+		contains(t, screen(t, m), tc.result)
+	}
+}
+
+func TestOnlyAllowedMergeMethodsAreOffered(t *testing.T) {
+	f, asked := &fakeGH{repo: `{"squashMergeAllowed":true}`}, []string{}
+	m := press(t, onDetail(t, f, nil, &asked), "m")
+	got := screen(t, m)
+	contains(t, got, "squash and merge")
+	for _, hidden := range []string{"merge commit", "rebase", "tab method"} {
+		if strings.Contains(got, hidden) {
+			t.Errorf("%q offered:\n%s", hidden, got)
+		}
+	}
+	press(t, m, "tab", "1", "4", "2", "enter")
+	if len(f.mergeCalls) != 1 || !slices.Contains(f.mergeCalls[0], "--squash") {
+		t.Fatalf("merge calls %v", f.mergeCalls)
+	}
+}
+
+func TestUnknownMergeMethodsMergeNothing(t *testing.T) {
+	for want, f := range map[string]*fakeGH{
+		"allows no merge method": {repo: `{}`},
+		"read repository":        {repo: `nope`},
+		"no access":              {repoErr: errors.New("no access")},
+	} {
+		asked := []string{}
+		m := press(t, onDetail(t, f, nil, &asked), "m")
+		contains(t, screen(t, m), "Not merged", want)
+		press(t, m, "1", "4", "2", "enter")
+		if len(asked)+len(f.mergeCalls) != 0 {
+			t.Errorf("%s: went on to merge", want)
+		}
 	}
 }
 
@@ -196,7 +260,7 @@ func TestCachedCopyWithoutHeadCommitIsRefreshed(t *testing.T) {
 	if m.readSHA != "abc123" {
 		t.Errorf("readSHA %q", m.readSHA)
 	}
-	m.merge = &mergeState{repo: "acme/api", number: 142}
+	m.merge = &mergeState{repo: "acme/api", number: 142, methods: mergeMethods}
 	m = m.merged(mergedMsg{state: "MERGED"})
 	if store.load(listFile(testRepo), &listEntry{}) || store.load(detailFile("acme/api", 142), &e) {
 		t.Error("stale copies kept after merging")

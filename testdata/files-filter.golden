@@ -19,5 +19,5 @@
 │                                                     │ [32m+    return [0m[30;43mbucket[0m[32m.Take(1)[0m                           │
 │  }                                                  │  }                                                   │
 ├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ [2m/ filter · n/N match · m squash merge · 1-4 tabs · j/k scroll · o browser · r refresh · esc list · q quit[0m  │
+│ [2m/ filter · n/N match · m merge · 1-4 tabs · j/k scroll · o browser · r refresh · esc list · q quit[0m         │
 ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯

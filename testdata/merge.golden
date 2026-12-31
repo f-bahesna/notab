@@ -1,5 +1,5 @@
 ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ [1mSquash and merge  acme/api-service #142[0m                                                                    │
+│ [1mMerge  acme/api-service #142[0m                                                                               │
 ├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ [1mAdd rate limiter[0m                                                                                           │
 │ master ← feat/limiter · 3 commits                                                                          │
@@ -7,8 +7,10 @@
 │ [32m✓ All checks have passed[0m                                                                                   │
 │ [32m✓ No conflicts with the base branch[0m                                                                        │
 │                                                                                                            │
+│ Method: [1;7m merge commit [0m squash and merge  rebase and merge                                                  │
+│                                                                                                            │
 │ Type 142 and press enter, then confirm with Touch ID:                                                      │
 │ [1m> 142_[0m                                                                                                     │
 ├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ [2menter confirm · esc cancel · q quit[0m                                                                        │
+│ [2mtab method · enter confirm · esc cancel · q quit[0m                                                           │
 ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
